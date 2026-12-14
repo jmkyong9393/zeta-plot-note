@@ -242,14 +242,12 @@ function renderRelationCard(name) {
       li.append(d, el('span', 'n', h.note || `${signed(h.value)}로 바뀜`), el('span', '', ageLabel(now - h.at)));
       log.append(li);
     }
-    if (history.length > 1) {
-      const undoLi = el('li');
-      const undo = el('button', 'text-btn', '마지막 기록 되돌리기');
-      undo.dataset.action = 'rel-undo';
-      undo.dataset.name = name;
-      undoLi.append(undo);
-      log.append(undoLi);
-    }
+    const undoLi = el('li');
+    const undo = el('button', 'text-btn', '마지막 기록 되돌리기');
+    undo.dataset.action = 'rel-undo';
+    undo.dataset.name = name;
+    undoLi.append(undo);
+    log.append(undoLi);
     card.append(log);
   }
   return card;

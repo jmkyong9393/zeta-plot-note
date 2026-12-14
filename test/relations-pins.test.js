@@ -7,16 +7,35 @@ const T0 = Date.UTC(2026, 11, 14, 5, 0, 0);
 
 test('관계 기록은 0에서 시작해 변화량과 메모를 쌓는다', () => {
   let map = addEntry({}, '리자', +1, '교회에서 등을 맡김', T0);
-  map = addEntry(map, '리자', +1, '', T0 + 1);
-  assert.equal(currentValue(map['리자']), 2);
+  map = addEntry(map, '리자', -1, '말다툼', T0 + 1);
+  assert.equal(currentValue(map['리자']), 0);
   assert.deepEqual(map['리자'][0], { value: 1, delta: 1, note: '교회에서 등을 맡김', at: T0 });
+  assert.equal(map['리자'].length, 2);
+});
+
+test('1분 안에 같은 방향으로 연달아 누르면 한 기록으로 합친다', () => {
+  let map = addEntry({}, '에이라', -1, '소문을 믿고 경계함', T0);
+  map = addEntry(map, '에이라', -1, '', T0 + 2000);
+  assert.equal(map['에이라'].length, 1);
+  assert.deepEqual(map['에이라'][0], { value: -2, delta: -2, note: '소문을 믿고 경계함', at: T0 + 2000 });
+});
+
+test('방향이 바뀌거나, 1분이 지나거나, 새 메모가 있으면 따로 기록한다', () => {
+  let map = addEntry({}, '에이라', -1, '', T0);
+  map = addEntry(map, '에이라', +1, '', T0 + 1000);
+  assert.equal(map['에이라'].length, 2);
+  map = addEntry(map, '에이라', +1, '', T0 + 1000 + 61 * 1000);
+  assert.equal(map['에이라'].length, 3);
+  map = addEntry(map, '에이라', +1, '판단을 보류함', T0 + 63 * 1000);
+  assert.equal(map['에이라'].length, 4);
 });
 
 test('호감도는 -5에서 +5 사이로 묶는다', () => {
   let map = {};
   for (let i = 0; i < 8; i++) map = addEntry(map, '레온', -1, '', T0 + i);
   assert.equal(currentValue(map['레온']), -5);
-  assert.equal(map['레온'].length, 5); // 바닥에 닿은 뒤로는 기록하지 않는다
+  assert.equal(map['레온'].length, 1); // 연달아 누른 것은 한 줄, 바닥에 닿은 뒤로는 바뀌지 않는다
+  assert.equal(map['레온'][0].delta, -5);
 });
 
 test('값 변화 없이 메모만 남길 수도 있다', () => {

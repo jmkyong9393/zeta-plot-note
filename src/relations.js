@@ -8,13 +8,23 @@ export function currentValue(history) {
   return history?.length ? history[history.length - 1].value : 0;
 }
 
+export const MERGE_MS = 60 * 1000;
+
 // 값이 그대로이고 메모도 없으면 기록하지 않는다.
+// 1분 안에 같은 방향으로 메모 없이 연달아 누르면 직전 기록에 합친다 (−를 두 번 누르면 −2 한 줄).
 export function addEntry(map, name, delta, note = '', now = Date.now()) {
   const history = map[name] ?? [];
   const before = currentValue(history);
   const value = clamp(before + delta);
   const text = note.trim();
   if (value === before && !text) return map;
+
+  const last = history[history.length - 1];
+  const sameDirection = last && last.delta !== 0 && Math.sign(last.delta) === Math.sign(value - before);
+  if (sameDirection && !text && now - last.at < MERGE_MS) {
+    const merged = { ...last, value, delta: last.delta + (value - before), at: now };
+    return { ...map, [name]: [...history.slice(0, -1), merged] };
+  }
   return { ...map, [name]: [...history, { value, delta: value - before, note: text, at: now }] };
 }
 
