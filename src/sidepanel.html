@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>제타 플롯 노트</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="title-row">
+      <h1 id="plot-title">플롯 노트</h1>
+      <button id="reload" class="icon-btn" title="설정 다시 불러오기" aria-label="설정 다시 불러오기">↻</button>
+    </div>
+    <p id="status" class="status"></p>
+    <p id="warning" class="warning" hidden></p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="characters" aria-selected="true">캐릭터</button>
+    <button role="tab" data-tab="settings" aria-selected="false">설정집</button>
+    <button role="tab" data-tab="intro" aria-selected="false">소개</button>
+    <button role="tab" data-tab="relations" aria-selected="false">관계</button>
+    <button role="tab" data-tab="hooks" aria-selected="false">떡밥<span id="hook-badge" class="badge" hidden></span></button>
+    <button role="tab" data-tab="memo" aria-selected="false">메모</button>
+  </nav>
+
+  <div id="search-box" class="search">
+    <input id="search" type="search" placeholder="설정에서 찾기 (예: 말투, 좋아함)" autocomplete="off" />
+    <span id="search-count" class="search-count"></span>
+  </div>
+
+  <main>
+    <section id="pane-characters" class="pane"></section>
+    <section id="pane-settings" class="pane" hidden></section>
+    <section id="pane-intro" class="pane" hidden></section>
+
+    <section id="pane-relations" class="pane" hidden>
+      <p class="hint scope-hint"></p>
+      <div id="relation-list"></div>
+    </section>
+
+    <section id="pane-hooks" class="pane" hidden>
+      <p class="hint scope-hint"></p>
+      <div class="progress-row">
+        <div class="progress"><div id="hook-bar"></div></div>
+        <span id="hook-progress" class="hint"></span>
+      </div>
+      <p id="hook-stale" class="stale-hint" hidden></p>
+      <form id="hook-form" class="add-row">
+        <input id="hook-input" type="text" maxlength="200" placeholder="깔아 둔 떡밥 (예: 레온이 숨긴 편지)" autocomplete="off" />
+        <button type="submit">추가</button>
+      </form>
+      <ul id="hook-open" class="hook-list"></ul>
+      <details id="hook-done-box" class="done-box" hidden>
+        <summary>회수한 떡밥 <span id="hook-done-count"></span></summary>
+        <ul id="hook-done" class="hook-list"></ul>
+      </details>
+    </section>
+
+    <section id="pane-memo" class="pane" hidden>
+      <p class="hint scope-hint"></p>
+      <textarea id="memo" placeholder="관계 변화, 지난 사건처럼 이 대화에서 기억할 것을 자유롭게 적어 두세요. 입력하면 바로 저장됩니다."></textarea>
+      <div class="memo-foot">
+        <span id="memo-saved" class="hint"></span>
+        <button id="memo-export" class="text-btn" title="관계, 떡밥, 메모를 한 파일로 내려받습니다">기록 내보내기</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

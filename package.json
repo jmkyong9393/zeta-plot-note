@@ -1,0 +1,14 @@
+{
+  "name": "zeta-plot-note",
+  "version": "0.1.0",
+  "private": true,
+  "description": "제타 채팅 옆 사이드 패널에 캐릭터 설정과 설정집을 띄우고, 채팅방마다 관계 변화와 떡밥, 메모를 기록합니다.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "icons": "python scripts/make_icons.py"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.0"
+  }
+}

@@ -1,0 +1,138 @@
+:root {
+  color-scheme: dark;
+  --bg: #141416;
+  --card: #1f1f23;
+  --line: #2c2c32;
+  --text: #ececf1;
+  --sub: #9a9aa6;
+  --accent: #8b5cf6;
+  --warn: #f59e0b;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+.top { padding: 14px 14px 8px; border-bottom: 1px solid var(--line); }
+.title-row { display: flex; align-items: flex-start; gap: 8px; }
+h1 { flex: 1; margin: 0; font-size: 16px; line-height: 1.4; word-break: keep-all; }
+.status { margin: 4px 0 0; color: var(--sub); font-size: 12px; }
+.warning { margin: 6px 0 0; color: var(--warn); font-size: 12px; }
+
+.icon-btn {
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  border-radius: 8px; width: 28px; height: 28px; cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--accent); }
+
+.tabs { display: flex; border-bottom: 1px solid var(--line); }
+.tabs button {
+  flex: 1; padding: 10px 0; background: none; border: 0; color: var(--sub);
+  font: inherit; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.badge {
+  display: inline-block; margin-left: 3px; min-width: 16px; padding: 0 4px; border-radius: 8px;
+  background: var(--accent); color: #fff; font-size: 10px; line-height: 16px; vertical-align: 1px;
+}
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+
+.search { display: flex; align-items: center; gap: 8px; padding: 10px 14px 0; }
+.search input {
+  flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--card); color: var(--text); font: inherit;
+}
+.search-count { color: var(--sub); font-size: 12px; min-width: 40px; text-align: right; }
+
+main { padding: 10px 14px 24px; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+.card summary { padding: 10px 12px; cursor: pointer; font-weight: 600; list-style: none; }
+.card summary::-webkit-details-marker { display: none; }
+.card summary::before { content: "▸ "; color: var(--sub); }
+.card[open] summary::before { content: "▾ "; }
+.card .body { padding: 0 12px 12px; white-space: pre-wrap; word-break: break-all; color: #d4d4dc; }
+.card .sub { padding: 0 12px 12px; color: var(--sub); font-size: 13px; }
+
+.prose { white-space: pre-wrap; word-break: break-all; color: #d4d4dc; }
+
+mark { background: rgba(139, 92, 246, 0.45); color: #fff; border-radius: 3px; padding: 0 1px; }
+
+.empty { color: var(--sub); padding: 18px 4px; text-align: center; word-break: keep-all; }
+.hint { color: var(--sub); font-size: 12px; margin: 0 0 8px; }
+
+textarea {
+  width: 100%; min-height: 320px; resize: vertical; padding: 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit;
+}
+textarea:focus, .search input:focus { outline: 1px solid var(--accent); }
+.memo-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.text-btn { background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; font-size: 13px; }
+
+/* 설정 고정 */
+.pinned { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; background: rgba(139, 92, 246, 0.08); }
+.pinned h2 { margin: 0 0 4px; font-size: 12px; color: var(--sub); font-weight: 600; }
+.pinned .pin-row { display: flex; gap: 6px; align-items: flex-start; padding: 2px 0; }
+.pinned .who { color: var(--accent); font-size: 12px; white-space: nowrap; padding-top: 1px; }
+.pinned .pin-text { flex: 1; word-break: break-all; }
+.line { position: relative; padding-right: 24px; min-height: 1.6em; }
+.line.blank { min-height: 0.8em; }
+.line.is-pinned { color: #fff; }
+.pin-btn {
+  position: absolute; right: 0; top: 0; border: 0; background: none; cursor: pointer;
+  font-size: 12px; opacity: 0; padding: 0 2px; filter: grayscale(1);
+}
+.line:hover .pin-btn, .pin-btn:focus { opacity: 0.7; }
+.line.is-pinned .pin-btn { opacity: 1; filter: none; }
+.unpin { border: 0; background: none; color: var(--sub); cursor: pointer; padding: 0 2px; }
+.unpin:hover { color: var(--text); }
+
+/* 관계 기록 */
+.rel-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.rel-head { display: flex; align-items: baseline; gap: 8px; }
+.rel-name { font-weight: 600; flex: 1; }
+.rel-label { font-size: 12px; color: var(--sub); }
+.rel-value { font-weight: 700; min-width: 28px; text-align: right; }
+.rel-value.pos { color: #a78bfa; }
+.rel-value.neg { color: #f87171; }
+.meter { position: relative; height: 6px; border-radius: 3px; background: var(--line); margin: 6px 0; }
+.meter .mid { position: absolute; left: 50%; top: -2px; width: 1px; height: 10px; background: var(--sub); }
+.meter .fill { position: absolute; top: 0; height: 100%; border-radius: 3px; }
+.spark { display: block; width: 100%; height: 40px; margin: 2px 0 6px; }
+.spark polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.spark line { stroke: var(--line); stroke-dasharray: 2 2; }
+.rel-controls { display: flex; gap: 6px; }
+.rel-controls input { flex: 1; min-width: 0; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+.step-btn { width: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; font-size: 15px; }
+.step-btn:hover { border-color: var(--accent); }
+.rel-log { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; color: var(--sub); }
+.rel-log li { display: flex; gap: 6px; padding: 1px 0; }
+.rel-log .d { min-width: 22px; font-weight: 600; }
+.rel-log .d.pos { color: #a78bfa; }
+.rel-log .d.neg { color: #f87171; }
+.rel-log .n { flex: 1; color: #d4d4dc; word-break: break-all; }
+
+/* 떡밥 보드 */
+.progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.progress { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+#hook-bar { height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+.progress-row .hint { margin: 0; white-space: nowrap; }
+.stale-hint { margin: 0 0 8px; color: var(--warn); font-size: 12px; }
+.add-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.add-row input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
+.add-row button { padding: 0 12px; border-radius: 8px; border: 0; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+.hook-list { list-style: none; margin: 0; padding: 0; }
+.hook { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+.hook.stale { border-color: var(--warn); }
+.hook input[type="checkbox"] { margin-top: 4px; accent-color: var(--accent); cursor: pointer; }
+.hook .hook-body { flex: 1; min-width: 0; }
+.hook .hook-text { word-break: break-all; }
+.hook .hook-meta { font-size: 11px; color: var(--sub); }
+.hook .stale-tag { color: var(--warn); margin-left: 4px; }
+.hook.done .hook-text { text-decoration: line-through; color: var(--sub); }
+.done-box summary { cursor: pointer; color: var(--sub); font-size: 13px; margin: 8px 0; }

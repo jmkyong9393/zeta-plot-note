@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- 확장 프로그램 없이 사이드 패널 화면을 확인하는 미리보기. chrome API를 메모리 저장소로 흉내 내고 지어낸 플롯을 넣는다. -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>플롯 노트 미리보기</title>
+  <link rel="stylesheet" href="../../src/sidepanel.css" />
+  <style>body { width: 380px; border-right: 1px solid #333; min-height: 100vh; }</style>
+</head>
+<body>
+  <script>
+    const ROOM = '11111111-2222-4333-8444-555555555555';
+    const PLOT = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+    const DAY = 86400000;
+    const now = Date.now();
+    const store = {
+      roomPlot: { [ROOM]: PLOT },
+      roomTitle: { [ROOM]: '등대지기와 마지막 편지' },
+      [`plot:${PLOT}`]: {
+        fetchedAt: now,
+        data: {
+          title: '등대지기와 마지막 편지',
+          intro: '바닷가 등대에 편지가 도착한다.\n\n보낸 사람은 십 년 전에 사라진 등대지기였다.',
+          characters: [
+            { name: '한서윤', description: '이름: 한서윤\n나이: 27세\n\n1인칭: 저\n2인칭: 당신\n\n말투: 짧고 단정하다. 존댓말을 쓴다.\n좋아함: 파도 소리, 오래된 라디오' },
+            { name: '등대지기', description: '말투: 느릿하고 낮다.\n비밀: 편지를 보낸 이유를 숨긴다.' },
+          ],
+          settings: [{ name: '해안 마을', summary: '등대와 항구가 있는 작은 마을의 지리와 풍습', href: null }],
+          warnings: [],
+        },
+      },
+      [`hooks:room:${ROOM}`]: [
+        { id: 'h1', text: '편지 봉투의 젖은 소인', createdAt: now - 4 * DAY, resolvedAt: null },
+        { id: 'h2', text: '서윤이 라디오를 피하는 이유', createdAt: now - 2 * 3600000, resolvedAt: null },
+        { id: 'h3', text: '등대 열쇠의 행방', createdAt: now - DAY, resolvedAt: now - 600000 },
+      ],
+    };
+    const listeners = [];
+    window.__store = store;
+    window.chrome = {
+      storage: {
+        local: {
+          async get(key) { return { [key]: store[key] === undefined ? undefined : structuredClone(store[key]) }; },
+          async set(obj) {
+            const changes = {};
+            for (const [k, v] of Object.entries(obj)) { changes[k] = { oldValue: store[k], newValue: v }; store[k] = structuredClone(v); }
+            listeners.forEach((fn) => fn(changes));
+          },
+        },
+        onChanged: { addListener: (fn) => listeners.push(fn) },
+      },
+      tabs: {
+        async query() { return [{ id: 1, url: `https://zeta-ai.io/ko/rooms/${ROOM}` }]; },
+        onActivated: { addListener() {} },
+        onUpdated: { addListener() {} },
+      },
+    };
+  </script>
+  <div id="root"></div>
+  <script type="module">
+    const html = await (await fetch('../../src/sidepanel.html')).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script').forEach((s) => s.remove());
+    document.getElementById('root').replaceWith(...doc.body.children);
+    window.addEventListener('error', (e) => (document.body.dataset.error = e.message));
+    window.addEventListener('unhandledrejection', (e) => (document.body.dataset.error = String(e.reason)));
+    document.body.dataset.step = 'importing';
+    await import('../../src/sidepanel.js');
+    document.body.dataset.step = 'imported';
+
+    // 주소 뒤 #탭이름 으로 탭을 열고, #relations-demo 처럼 붙이면 버튼 몇 개를 눌러 본다.
+    const [tab, demo] = location.hash.slice(1).split('-');
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await wait(300);
+    if (tab) document.querySelector(`.tabs button[data-tab="${tab}"]`)?.click();
+    if (demo) {
+      const click = async (sel) => { document.querySelector(sel)?.click(); await wait(80); };
+      if (tab === 'relations') {
+        const note = document.querySelector('[data-role="rel-note"]');
+        note.value = '등대 계단에서 손을 잡아 줌';
+        await click('.rel-card button[data-delta="1"]');
+        await click('.rel-card button[data-delta="1"]');
+        await click('.rel-card button[data-delta="-1"]');
+        await click('.rel-card button[data-delta="1"]');
+        await click('.rel-card:nth-child(2) button[data-delta="-1"]');
+      }
+      if (tab === 'characters') {
+        const lines = [...document.querySelectorAll('.pin-btn')];
+        lines.find((b) => b.dataset.line.startsWith('2인칭'))?.click();
+        await wait(80);
+        [...document.querySelectorAll('.pin-btn')].find((b) => b.dataset.line.startsWith('말투: 짧'))?.click();
+      }
+      if (tab === 'hooks') {
+        document.getElementById('hook-input').value = '라디오에서 들린 낯선 주파수';
+        document.getElementById('hook-form').requestSubmit();
+        await wait(80);
+        await click('.hook input[type="checkbox"]');
+      }
+      if (tab === 'memo') {
+        const m = document.getElementById('memo');
+        m.value = '서윤은 편지를 아직 열지 않았다.';
+        m.dispatchEvent(new Event('input'));
+        await wait(600);
+      }
+      await wait(200);
+      document.body.dataset.store = JSON.stringify(window.__store, (k, v) => (k === 'data' ? '[plot]' : v));
+    }
+    document.body.dataset.ready = '1';
+  </script>
+</body>
+</html>
