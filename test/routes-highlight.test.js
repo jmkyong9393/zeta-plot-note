@@ -32,7 +32,7 @@ test('검색어 위치로 글을 나누고 대소문자를 가리지 않는다',
 });
 
 test('정규식 특수문자도 글자 그대로 찾는다', () => {
-  assert.equal(countMatches('A컵 (154cm) / (154cm)', '(154cm)'), 2);
+  assert.equal(countMatches('신장 (175cm) / (175cm)', '(175cm)'), 2);
 });
 
 test('빈 검색어는 원문 그대로 둔다', () => {
